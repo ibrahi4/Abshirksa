@@ -89,7 +89,7 @@ export const services: Service[] = [
     description: "خدمة متخصصة لنقل مكاتب الشركات والمؤسسات بسرية تامة وسرعة.",
     longDescription: "نقل شامل للمكاتب تشمل الأثاث المكتبي والمعدات الحساسة.",
     icon: Building2,
-    image: "/images/gallery/photo_2026-09-30_20-33-37.jpg",
+    image: "/images/services/bg-makatb.webp",
     features: ["سرية تامة للملفات", "نقل خارج الدوام", "إعادة تركيب سريعة"],
     benefits: ["استمرارية العمل", "حماية المعدات"],
     keywords: ["نقل مكاتب", "نقل أثاث مكتبي"],

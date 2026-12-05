@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
-import Script from "next/script";
 import { Toaster } from "react-hot-toast";
 import { tajawal } from "@/lib/fonts";
 import { siteConfig } from "@/config/site";
+import { GoogleAnalytics, GoogleTagManager } from "@/components/analytics/GoogleAnalytics";
 import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { WhatsAppFloat } from "@/components/shared/WhatsAppFloat";
 import { CallFloat } from "@/components/shared/CallFloat";
 import "./globals.css";
+
+const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID || "GTM-5RTT6SDJ";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
@@ -53,7 +55,7 @@ const jsonLd = {
   "@graph": [
     {
       "@type": "WebSite",
-      "@id": `${siteConfig.url}/#website`,
+      "@id": "${siteConfig.url}/#website",
       url: siteConfig.url,
       name: siteConfig.name,
       alternateName: ["شركة الريفي لنقل العفش", "Al-Reefi Moving", "نقل عفش الريفي"],
@@ -61,14 +63,14 @@ const jsonLd = {
     },
     {
       "@type": "MovingCompany",
-      "@id": `${siteConfig.url}/#organization`,
+      "@id": "${siteConfig.url}/#organization",
       name: siteConfig.name,
       alternateName: siteConfig.nameEn,
       url: siteConfig.url,
       telephone: siteConfig.phoneInternational,
       email: siteConfig.email,
       foundingDate: "2014",
-      priceRange: "$$",
+      priceRange: "}",
       address: {
         "@type": "PostalAddress",
         addressLocality: siteConfig.address.city,
@@ -107,9 +109,12 @@ export default function RootLayout({
         className="min-h-screen bg-background font-sans antialiased flex flex-col"
         suppressHydrationWarning
       >
+        <GoogleTagManager />
+        <GoogleAnalytics />
+
         <noscript>
           <iframe
-            src="https://www.googletagmanager.com/ns.html?id=GTM-XXXXXXX"
+            src={"https://www.googletagmanager.com/ns.html?id=" + GTM_ID}
             height="0"
             width="0"
             style={{ display: "none", visibility: "hidden" }}
@@ -135,3 +140,5 @@ export default function RootLayout({
     </html>
   );
 }
+
+
