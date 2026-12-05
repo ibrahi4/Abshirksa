@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from "react";
 import { MessageCircle, X, Send } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { siteConfig } from "@/config/site";
+import { trackWhatsApp } from "@/lib/analytics/events";
 
 const quickMessages = [
   "محتاج أنقل شقة - ممكن عرض سعر؟",
@@ -29,11 +30,12 @@ export function WhatsAppWidget() {
   }, [open]);
 
   const sendMessage = (msg: string) => {
+    trackWhatsApp("floating_quick_msg");
     const encoded = encodeURIComponent(msg);
-    window.open(
-      `https://wa.me/${siteConfig.whatsapp}?text=${encoded}`,
-      "_blank"
-    );
+    const baseUrl = siteConfig.whatsapp.startsWith("http")
+      ? siteConfig.whatsapp
+      : `https://wa.me/${siteConfig.whatsapp}`;
+    window.open(`${baseUrl}?text=${encoded}`, "_blank");
     setOpen(false);
   };
 
@@ -52,7 +54,7 @@ export function WhatsAppWidget() {
               <div className="flex items-center gap-2 text-white">
                 <MessageCircle className="w-5 h-5" />
                 <div>
-                  <p className="text-sm font-bold">{siteConfig.shortName}</p>
+                  <p className="text-sm font-bold">{siteConfig.name}</p>
                   <p className="text-[10px] opacity-80">أونلاين - هنرد فورًا</p>
                 </div>
               </div>

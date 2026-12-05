@@ -1,9 +1,10 @@
 "use client";
 
+import { useEffect } from "react";
 import Script from "next/script";
+import { trackPhoneCall, trackWhatsApp } from "@/lib/analytics/events";
 
 const GA_TRACKING_ID = process.env.NEXT_PUBLIC_GA_ID || "";
-const GADS_ID = process.env.NEXT_PUBLIC_GADS_ID || "";
 
 export function GoogleAnalytics() {
   if (!GA_TRACKING_ID) return null;
@@ -25,7 +26,6 @@ export function GoogleAnalytics() {
             gtag('config', '${GA_TRACKING_ID}', {
               page_path: window.location.pathname,
             });
-            ${GADS_ID ? `gtag('config', '${GADS_ID}');` : ""}
           `,
         }}
       />
@@ -34,7 +34,29 @@ export function GoogleAnalytics() {
 }
 
 export function GoogleTagManager() {
-  const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID || "";
+  const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID || "GTM-5RTT6SDJ";
+
+  useEffect(() => {
+    const handleGlobalClick = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      const link = target?.closest("a");
+      if (!link) return;
+
+      // تجاهل الأزرار اللي عندها تتبع صريح عشان ميتكررش الحدث مرتين
+      if (link.dataset.tracked === "true") return;
+
+      const href = (link.getAttribute("href") || "").toLowerCase();
+      if (href.startsWith("tel:")) {
+        trackPhoneCall("auto_link_click");
+      } else if (href.includes("wa.me") || href.includes("whatsapp.com")) {
+        trackWhatsApp("auto_link_click");
+      }
+    };
+
+    document.addEventListener("click", handleGlobalClick, true);
+    return () => document.removeEventListener("click", handleGlobalClick, true);
+  }, []);
+
   if (!GTM_ID) return null;
 
   return (
@@ -54,5 +76,4 @@ export function GoogleTagManager() {
   );
 }
 
-// Re-export الدوال من الملف الجديد للتوافق مع الكود القديم
 export { trackPhoneCall, trackWhatsApp, trackFormSubmit } from "@/lib/analytics/events";
